@@ -9,3 +9,9 @@ Route::prefix("admin")->name("admin.")->group(function () { Route::get("/login",
 Route::prefix("admin")->name("admin.")->middleware(\App\Http\Middleware\AdminMiddleware::class)->group(function () { Route::resource("rooms", \App\Http\Controllers\Admin\RoomController::class)->except(["show"]); });
 Route::prefix("admin")->name("admin.")->middleware(\App\Http\Middleware\AdminMiddleware::class)->group(function () { Route::resource("students", \App\Http\Controllers\Admin\StudentController::class)->only(["index","show"]); });
 Route::prefix("admin")->name("admin.")->middleware(\App\Http\Middleware\AdminMiddleware::class)->group(function () { Route::resource("bookings", \App\Http\Controllers\Admin\BookingController::class)->only(["index","show","update"]); });
+
+Route::prefix('admin')->name('admin.')->middleware(\App\Http\Middleware\AdminMiddleware::class)->group(function () {
+    Route::get('notifications', [\App\Http\Controllers\Admin\NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('notifications/read-all', [\App\Http\Controllers\Admin\NotificationController::class, 'readAll'])->name('notifications.readAll');
+    Route::patch('notifications/{id}/read', [\App\Http\Controllers\Admin\NotificationController::class, 'read'])->name('notifications.read');
+});

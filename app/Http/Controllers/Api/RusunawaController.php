@@ -37,7 +37,11 @@ class RusunawaController extends Controller {
     public function register(RegisterRequest $r) {
         $v=$r->validated();
         unset($v['password_confirmation']);
-        $u=User::create($v);
+        $u=DB::transaction(function() use($v) {
+            $u=User::create($v);
+            \App\Services\AdminNotificationService::registered($u);
+            return $u;
+        });
 
         return $this->ok('Registrasi berhasil',[
             'user'=>new UserResource($u),
@@ -286,12 +290,14 @@ class RusunawaController extends Controller {
 
             $this->ensureRoomCapacity($room,$v);
 
-            return $r->user()->bookings()->create(
+            $booking=$r->user()->bookings()->create(
                 $v+[
                     'status'=>'waiting',
                     'submitted_at'=>now()
                 ]
             );
+            \App\Services\AdminNotificationService::booking($booking, false);
+            return $booking;
         });
 
         return $this->ok(
@@ -314,6 +320,7 @@ class RusunawaController extends Controller {
             );
 
             $b->update(['status'=>'cancelled']);
+            \App\Services\AdminNotificationService::booking($b, true);
 
             return $b;
         });
