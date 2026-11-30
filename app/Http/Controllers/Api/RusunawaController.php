@@ -279,11 +279,18 @@ class RusunawaController extends Controller {
 
             // Kunci pengguna agar pemesanan serentak
             // dari pengguna yang sama diproses bergantian.
-            User::lockForUpdate()->findOrFail($r->user()->id);
+            $student=User::lockForUpdate()->findOrFail($r->user()->id);
 
             $room=Room::lockForUpdate()
                 ->findOrFail($v['room_id']);
 
+            $expected = match ($student->gender) { 'Laki-laki'=>'Putra', 'Perempuan'=>'Putri', default=>null };
+            if ($expected === null) {
+                throw ValidationException::withMessages(['room_id'=>['Lengkapi gender pada profil sebelum booking.']]);
+            }
+            if ($room->gender !== $expected) {
+                throw ValidationException::withMessages(['room_id'=>['Jenis kamar tidak sesuai dengan gender Anda.']]);
+            }
             $this->ensureRoomAvailable($room,$v);
 
             $this->ensureNoOverlappingBooking($r->user()->id,$v);
@@ -296,6 +303,7 @@ class RusunawaController extends Controller {
                     'submitted_at'=>now()
                 ]
             );
+            \App\Models\BookingStatusHistory::record($booking, null, $student->id);
             \App\Services\AdminNotificationService::booking($booking, false);
             return $booking;
         });
@@ -319,7 +327,9 @@ class RusunawaController extends Controller {
                 'Pemesanan tidak dapat dibatalkan.'
             );
 
+            $previous=$b->status;
             $b->update(['status'=>'cancelled']);
+            \App\Models\BookingStatusHistory::record($b, $previous, $r->user()->id);
             \App\Services\AdminNotificationService::booking($b, true);
 
             return $b;
