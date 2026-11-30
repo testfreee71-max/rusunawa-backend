@@ -59,8 +59,8 @@ if (!reduced.matches) {
     busy=false;
     startGallery(next);
    }});
-   tl.to(old,{yPercent:-dir*100,duration:.55,ease:'power2.inOut',force3D:true},0)
-     .to(next,{yPercent:0,duration:.55,ease:'power2.inOut',force3D:true},0);
+   tl.to(old,{yPercent:-dir*100,duration:.8,ease:'power3.inOut',force3D:true},0)
+     .to(next,{yPercent:0,duration:.8,ease:'power3.inOut',force3D:true},0);
    enter(tl,next,dir,.15);
   }
   const canScroll=dir=>{const s=slides[current];return dir>0?s.scrollTop+s.clientHeight<s.scrollHeight-2:s.scrollTop>2;};
