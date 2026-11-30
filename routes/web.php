@@ -15,3 +15,8 @@ Route::prefix('admin')->name('admin.')->middleware(\App\Http\Middleware\AdminMid
     Route::patch('notifications/read-all', [\App\Http\Controllers\Admin\NotificationController::class, 'readAll'])->name('notifications.readAll');
     Route::patch('notifications/{id}/read', [\App\Http\Controllers\Admin\NotificationController::class, 'read'])->name('notifications.read');
 });
+Route::prefix('admin')->name('admin.')->middleware(\App\Http\Middleware\AdminMiddleware::class)->group(function () {
+    Route::get('occupancies', [\App\Http\Controllers\Admin\OccupancyController::class,'index'])->name('occupancies.index');
+    Route::post('occupancies/{booking}/check-in', [\App\Http\Controllers\Admin\OccupancyController::class,'checkIn'])->name('occupancies.checkIn');
+    Route::patch('occupancies/{occupancy}/check-out', [\App\Http\Controllers\Admin\OccupancyController::class,'checkOut'])->name('occupancies.checkOut');
+});
